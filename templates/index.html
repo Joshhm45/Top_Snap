@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>SnapFit – find your style</title>
+
+  <!-- Google Fonts: a bold grotesk for headings and text, a monospace for labels and numbers -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <!-- Technical grid behind everything -->
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <!-- ===== TOP BAR ===== -->
+  <nav class="topbar">
+    <a class="logo" href="/">Snap<em>Fit</em></a>
+    <span class="pill"><span class="pulse" aria-hidden="true"></span>AI stylist online</span>
+  </nav>
+
+  <!-- ===== HERO ===== -->
+  <header class="hero">
+    <div class="hero-inner">
+      <span class="eyebrow">Visual garment search · v2026</span>
+      <h1>Find your <em>fit</em>.</h1>
+      <p class="tagline">Snap a garment and our model finds its closest twins in the catalog, by colour, cut and silhouette.</p>
+    </div>
+
+    <!-- Endless scrolling strip of product types -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>Shirts</span><i>/</i><span>Hoodies</span><i>/</i><span>Sweaters</span><i>/</i><span>T-shirts</span><i>/</i><span>Jackets</span><i>/</i><span>Tops</span><i>/</i>
+        <span>Shirts</span><i>/</i><span>Hoodies</span><i>/</i><span>Sweaters</span><i>/</i><span>T-shirts</span><i>/</i><span>Jackets</span><i>/</i><span>Tops</span><i>/</i>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ===== CAMERA / UPLOAD PANEL ===== -->
+    <section class="panel glass" id="capture-panel" aria-labelledby="capture-title">
+
+      <!-- Step 1: gender -->
+      <div class="step">
+        <span class="step-num">01</span>
+        <div>
+          <h2 id="gender-title">Choose a collection</h2>
+          <p class="muted">We'll only show matches from this collection.</p>
+        </div>
+      </div>
+
+      <fieldset class="gender" id="gender" aria-labelledby="gender-title">
+        <input type="radio" name="gender" id="gender-female" value="female">
+        <label for="gender-female">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 14a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 0v7m-3-3h6"/></svg>
+          <span>Female</span>
+          <small id="count-female"></small>
+        </label>
+
+        <input type="radio" name="gender" id="gender-male" value="male" checked>
+        <label for="gender-male">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 20a6 6 0 1 0 0-12 6 6 0 0 0 0 12zm4.2-10.2L20 4m-5 0h5v5"/></svg>
+          <span>Male</span>
+          <small id="count-male"></small>
+        </label>
+
+        <span class="gender-slider" aria-hidden="true"></span>
+      </fieldset>
+
+      <!-- Step 2: photo -->
+      <div class="step">
+        <span class="step-num">02</span>
+        <div>
+          <h2 id="capture-title">Show us a garment</h2>
+          <p class="muted">Use your camera and fit the garment inside the frame, or upload a photo.</p>
+        </div>
+      </div>
+
+      <!-- Camera area. The guide box shows which part will be used. -->
+      <div class="stage" id="stage">
+        <video id="video" playsinline muted autoplay></video>
+        <div class="guide" id="guide" aria-hidden="true">
+          <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+          <span>Fit garment here</span>
+        </div>
+
+        <!-- Shown when the camera is off; also the drag-and-drop target -->
+        <div class="dropzone" id="dropzone">
+          <div class="drop-icon">
+            <svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true">
+              <path fill="currentColor" d="M16 3l5 3-2 4-2-1v12H7V9L5 10 3 6l5-3c.6 1.5 2.2 2.5 4 2.5S15.4 4.5 16 3z"/>
+            </svg>
+          </div>
+          <p><strong>Drag &amp; drop a photo here</strong></p>
+          <p class="muted small">JPG or PNG · up to 10 MB</p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn primary" id="btn-camera" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M9 4l-1.8 2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.2L15 4H9zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>
+          <span>Start camera</span>
+        </button>
+        <button class="btn accent" id="btn-snap" type="button" hidden>
+          <span class="shutter" aria-hidden="true"></span>
+          <span>Take photo</span>
+        </button>
+        <label class="btn ghost" for="file-input">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M5 20h14v-2H5v2zm7-16l-5.5 5.5 1.4 1.4L11 7.8V16h2V7.8l3.1 3.1 1.4-1.4L12 4z"/></svg>
+          <span>Upload photo</span>
+        </label>
+        <input type="file" id="file-input" accept="image/*" hidden>
+      </div>
+
+      <!-- Friendly error messages appear here -->
+      <div class="alert" id="alert" role="alert" hidden></div>
+    </section>
+
+    <!-- ===== LOADING ===== -->
+    <section class="loading" id="loading" hidden aria-live="polite">
+      <div class="spinner" aria-hidden="true"><span></span><span></span><span></span></div>
+      <p>Searching the rails for your match…</p>
+    </section>
+
+    <!-- ===== RESULTS ===== -->
+    <section class="results" id="results" hidden aria-labelledby="results-title">
+      <div class="summary panel glass">
+        <figure class="your-photo">
+          <img id="your-photo" alt="Your photo">
+          <figcaption>Your photo</figcaption>
+        </figure>
+        <div class="prediction">
+          <span class="eyebrow">We think this is a</span>
+          <h2 id="predicted-type">–</h2>
+          <span class="chip" id="gender-chip"></span>
+          <ul class="bars" id="bars"></ul>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <span class="step-num">03</span>
+        <h2 class="section-title" id="results-title">Your closest matches</h2>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p><span class="logo small-logo">Snap<em>Fit</em></span> · bachelor project · <span id="model-info">loading model…</span></p>
+  </footer>
+
+  <!-- ===== PRODUCT MODAL ===== -->
+  <dialog class="modal" id="modal">
+    <button class="modal-close" id="modal-close" type="button" aria-label="Close">×</button>
+    <div class="modal-body">
+      <img id="modal-img" alt="">
+      <div class="modal-text">
+        <span class="badge" id="modal-match"></span>
+        <h3 id="modal-name"></h3>
+        <dl class="specs">
+          <div><dt>Type</dt><dd id="modal-type"></dd></div>
+          <div><dt>Colour</dt><dd id="modal-colour"></dd></div>
+          <div><dt>Pattern</dt><dd id="modal-pattern"></dd></div>
+          <div><dt>Section</dt><dd id="modal-section"></dd></div>
+        </dl>
+        <p id="modal-desc"></p>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Hidden canvas used to crop the camera frame -->
+  <canvas id="canvas" hidden></canvas>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
