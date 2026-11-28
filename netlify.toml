@@ -3,12 +3,12 @@
 
 [[redirects]]
   from = "/api/*"
-  to = "https://YOUR-APP.onrender.com/api/:splat"
+  to = "https://top-snap.onrender.com/api/:splat"
   status = 200
   force = true
 
 [[redirects]]
   from = "/images/*"
-  to = "https://YOUR-APP.onrender.com/images/:splat"
+  to = "https://top-snap.onrender.com/images/:splat"
   status = 200
   force = true
