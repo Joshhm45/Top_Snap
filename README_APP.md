@@ -5,10 +5,15 @@ You pick a collection (**Female** or **Male**), then take a photo of a garment
 (or upload one). The app predicts its product type and shows up to 8 of the most
 similar items from that collection. Only items that are more than a 60% match are shown.
 
+**Live:** [top-snap.netlify.app](https://top-snap.netlify.app) ·
+**AI demo:** [top-snap.netlify.app/demo](https://top-snap.netlify.app/demo) ·
+**API:** [top-snap.onrender.com/api/health](https://top-snap.onrender.com/api/health)
+(see [Deployment](README.md#deployment) in the main README)
+
 ## Run it
 
 ```bash
-cd ShirtStyle
+cd Top_Snap
 .venv/bin/python -m pip install -r requirements.txt   # only needed once
 .venv/bin/flask --app app run --debug --port 5001
 ```
@@ -30,6 +35,13 @@ the camera button shows a friendly error, but **Upload photo** still works.
 | `templates/index.html` | The page layout (top bar, hero, gender selector, camera, results) |
 | `static/style.css` | "Utility workshop" styling: concrete/ink palette with a signal-orange accent, hard shadows, grid background, light/dark mode, phone layout |
 | `static/app.js` | Gender choice, camera, guide-box crop, upload/drag-and-drop, showing results |
+| `public/` | The same page for Netlify (`index.html` uses plain `/style.css` and `/app.js` paths instead of Flask tags) |
+| `netlify.toml` | Tells Netlify to publish `public/` and forward `/api/*` and `/images/*` to the Flask server on Render |
+| `public/demo/index.html` | The AI demo: a copy of the page with a cursor, captions and start/end screens |
+| `public/demo/demo.js` | The demo script: moves the cursor, types captions, speaks them (browser speech), shows results |
+| `public/demo/demo.css` | Demo-only styles: cursor, click ripple, caption bar, fake camera feed |
+| `public/demo/data.js` | Real `/api/search` responses saved for the demo (no server needed) |
+| `public/demo/img/` | The catalog photos the demo shows (25 images) |
 
 ## Settings
 

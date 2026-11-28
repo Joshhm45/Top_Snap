@@ -11,14 +11,51 @@ pick a collection (**Female** or **Male**), and SnapFit:
 It uses classic machine learning, not deep learning: colour histograms and HOG shape
 features, a Random Forest classifier, and cosine similarity to rank the matches.
 
-**Live demo:** _[your-site].netlify.app_ (see [Deploying with Netlify](#deploying-with-netlify))
+## Try it
+
+| | Link | What it is |
+|---|---|---|
+| 🌐 **Live app** | **[top-snap.netlify.app](https://top-snap.netlify.app)** | The real app. Upload a photo or use your camera |
+| ✦ **AI demo** | **[top-snap.netlify.app/demo](https://top-snap.netlify.app/demo)** | A 1-minute animated walkthrough. Press ▶ Play |
+| 🩺 API health | [top-snap.onrender.com/api/health](https://top-snap.onrender.com/api/health) | Checks that the model server is awake |
+
+> The API runs on Render's free tier, which sleeps when nobody uses it. If the first
+> search fails or is slow, open the health link, wait until it says `"status": "ok"`,
+> and try again. The AI demo doesn't need the server, so it always plays instantly.
 
 ![Model comparison](results/model_comparison.png)
+
+## AI demo
+
+[`public/demo/`](public/demo/) is an animated, self-playing tour of the app. It uses the
+real interface and styles. A "SnapFit AI" cursor clicks through it while captions type
+out what is happening, with an optional spoken voiceover:
+
+1. Pick the **Male** collection
+2. Drag in a photo of a light blue shirt
+3. The model predicts **Shirt (91%)** and shows the closest matches (best: 95%)
+4. Open a match to see its details
+5. Switch to **Female**, and the same photo is searched again
+6. Use the **live camera** to snap a sweater, which gives 8 similar sweaters
+
+It isn't a screen recording, and it doesn't call the API. The predictions and match
+percentages are real outputs of the trained model (`/api/search`), saved in
+`public/demo/data.js` together with the catalog photos they show (`public/demo/img/`).
+
+| How to open it | |
+|---|---|
+| Online | [top-snap.netlify.app/demo](https://top-snap.netlify.app/demo) |
+| On your computer | Open `public/demo/index.html` in a browser |
+| Start straight away, without voice | Add `?autoplay`, e.g. `top-snap.netlify.app/demo/?autoplay` |
+
+Press **Esc** to stop it. **To save it as a video** on a Mac, press
+<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>5</kbd>, start a screen recording, then press ▶ Play.
 
 ## Run it locally
 
 ```bash
-cd ShirtStyle
+git clone https://github.com/Joshhm45/Top_Snap.git
+cd Top_Snap
 python3 -m venv .venv                                  # only needed once
 .venv/bin/python -m pip install -r requirements.txt   # only needed once
 .venv/bin/flask --app app run --debug --port 5001
@@ -30,6 +67,8 @@ Then open **http://127.0.0.1:5001** in your browser.
 
 The trained model (`snapfit_model.joblib`) and the catalog images (`images/`) are already
 in the project, so you don't need to retrain anything to run the app.
+`articles.csv` (the raw Kaggle data) is not in the repo. It's only needed to rerun
+step 1 of the pipeline below.
 
 ## How it was built
 
@@ -70,106 +109,101 @@ To retrain:
 Step 2 needs a Kaggle account and an API token in `~/.kaggle/kaggle.json`, and you must
 accept the rules of the *H&M Personalized Fashion Recommendations* competition.
 
-## Deploying with Netlify
+## Deployment
 
-> **Status: planned.** The files in this section (`netlify.toml`, `public/`, the Render
-> setup) have not been added to the project yet.
-
-Netlify serves static files (HTML, CSS, JavaScript) and can run serverless functions in
-JavaScript, TypeScript or Go. It cannot run Python, so it can't run the Flask search with
-scikit-learn and the model. The plan splits SnapFit in two:
+SnapFit is live in two parts, because Netlify can't run Python:
 
 ```
-Browser ──► Netlify  (index.html, style.css, app.js)
+Browser ──► Netlify  top-snap.netlify.app      (public/: index.html, style.css, app.js, demo/)
                │
                │  /api/*  and  /images/*  are forwarded
                ▼
-            Render   (app.py: Flask + model + catalog images)
+            Render   top-snap.onrender.com     (app.py: Flask + model + catalog images)
 ```
 
 The browser only talks to Netlify. Netlify forwards the API and image requests to the
-Flask server, so `app.js` can keep calling `/api/search` and no CORS setup is needed.
-Netlify also gives the site `https://`, which browsers require before they allow the
-camera on a phone.
+Flask server on Render, so `app.js` can keep calling `/api/search` and no CORS setup is
+needed. Netlify also gives the site `https://`, which browsers require before they allow
+the camera on a phone.
 
-### 1. Put the Flask API on Render
+**Every `git push` to `main` redeploys both automatically.**
 
-1. Push the project to GitHub. Leave out `.venv/`, `__pycache__/` and `articles.csv`
-   (36 MB, only needed for step 1 of the pipeline) with a `.gitignore`.
-2. Add `gunicorn` to `requirements.txt`. It's the production server Render runs instead
-   of `flask run`.
-3. On [render.com](https://render.com), create a **Web Service** from the GitHub repo:
+### Render (Flask API)
 
-   | Setting | Value |
-   |---------|-------|
-   | Runtime | Python |
-   | Build command | `pip install -r requirements.txt` |
-   | Start command | `gunicorn app:app` |
+A **Web Service** connected to this GitHub repo:
 
-4. When it's live, check `https://[your-app].onrender.com/api/health`. It should return
-   `"status": "ok"`.
+| Setting | Value |
+|---------|-------|
+| Runtime | Python (version from `.python-version`) |
+| Build command | `pip install -r requirements.txt` |
+| Start command | `gunicorn app:app` |
+| Instance type | Free |
 
-Render's free tier puts the server to sleep when nobody uses it. The first search after
-a quiet period can take 30–60 seconds while it wakes up, and might time out once.
+Check it at [top-snap.onrender.com/api/health](https://top-snap.onrender.com/api/health).
+The free tier sleeps when nobody uses it, so the first search after a quiet period can
+take 30–60 seconds and might time out once.
 
-### 2. Put the front end on Netlify
+### Netlify (front end)
 
-1. Make a `public/` folder for the static site:
-   - `public/index.html`: a copy of `templates/index.html` with the two Flask tags
-     changed to plain paths:
-     `{{ url_for('static', filename='style.css') }}` → `/style.css` and
-     `{{ url_for('static', filename='app.js') }}` → `/app.js`
-   - `public/style.css` and `public/app.js`: copies of the files in `static/`
-2. Add `netlify.toml` to the project root:
+A site imported from this GitHub repo, with an empty build command. Netlify reads
+`netlify.toml`, publishes the `public/` folder, and forwards requests to Render:
 
-   ```toml
-   [build]
-     publish = "public"
+```toml
+[build]
+  publish = "public"
 
-   [[redirects]]
-     from = "/api/*"
-     to = "https://[your-app].onrender.com/api/:splat"
-     status = 200
-     force = true
+[[redirects]]
+  from = "/api/*"
+  to = "https://top-snap.onrender.com/api/:splat"
+  status = 200
+  force = true
 
-   [[redirects]]
-     from = "/images/*"
-     to = "https://[your-app].onrender.com/images/:splat"
-     status = 200
-     force = true
-   ```
+[[redirects]]
+  from = "/images/*"
+  to = "https://top-snap.onrender.com/images/:splat"
+  status = 200
+  force = true
+```
 
-   `status = 200` makes these rewrites (proxying) instead of redirects, so the browser
-   still sees your Netlify address.
-3. On [netlify.com](https://netlify.com), choose **Add new site → Import an existing
-   project**, pick the GitHub repo, and leave the build command empty. Netlify reads
-   `netlify.toml` and publishes `public/`.
-4. Open `https://[your-site].netlify.app` and try a search.
+`status = 200` makes these rewrites (proxying) instead of redirects, so the browser
+still sees the Netlify address.
 
-### Keeping the two copies in sync
+### Keeping the copies in sync
 
-The page now exists twice: `templates/` + `static/` for running locally, and `public/`
-for Netlify. After changing the page, copy the changes into `public/` (or the other way
-round) before you push.
+The page exists more than once:
+
+| Copy | Used by |
+|------|---------|
+| `templates/index.html` + `static/` | Flask, when running locally |
+| `public/index.html`, `public/style.css`, `public/app.js` | Netlify |
+| `public/demo/` (its own `style.css` + demo files) | The AI demo |
+
+`public/index.html` is `templates/index.html` with the two Flask tags changed to plain
+paths (`/style.css` and `/app.js`). After changing the page, copy the change to the other
+copies before you push.
 
 ## Project structure
 
 ```
-ShirtStyle/
+Top_Snap/
 ├── app.py                  Flask web app + API
 ├── model.py                Feature extraction and model definitions
 ├── train.py                Trains and compares the models
 ├── clean_data.py           Filters the H&M articles
 ├── get_kaggle_images.py    Downloads the product images from Kaggle
 ├── requirements.txt        Python packages
+├── .python-version         Python version (used by Render)
 ├── snapfit_model.joblib    The trained model, catalog and features
+├── features.npy            Feature matrix saved by train.py
 ├── products.csv            Catalog items that have an image
+├── articles_clean.csv      The filtered H&M articles
 ├── images/                 Catalog product photos
 ├── results/                Confusion matrices, model comparison, SHAP chart
 ├── templates/index.html    The web page (local / Flask version)
-├── static/                 style.css and app.js
-├── public/                 (planned) Static copy of the page for Netlify
-└── netlify.toml            (planned) Netlify settings and /api proxy
+├── static/                 style.css and app.js (local / Flask version)
+├── public/                 The web page for Netlify
+│   └── demo/               The animated AI demo
+└── netlify.toml            Netlify settings and the /api proxy to Render
 ```
 
 ## More detail

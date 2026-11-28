@@ -850,6 +850,9 @@ img { max-width: 100%; display: block; }
   border-top: 1.5px solid var(--border);
 }
 
+.footer a { color: var(--accent-text); font-weight: 700; text-decoration: none; }
+.footer a:hover { text-decoration: underline; }
+
 /* ---------- Animations ---------- */
 @keyframes rise {
   from { opacity: 0; transform: translateY(16px); }
