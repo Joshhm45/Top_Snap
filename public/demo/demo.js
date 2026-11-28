@@ -1,5 +1,5 @@
 /* =========================================================
-   SnapFit – scripted AI demo
+   SnapTop – scripted AI demo
    A fake cursor walks through the real interface. The search
    results come from data.js (saved outputs of the real model),
    so no server is needed.
@@ -36,7 +36,7 @@ async function say(run, step, text, holdMs = 1200) {
   let spoken = Promise.resolve();
   if (voiceOn && "speechSynthesis" in window) {
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text.replace(/SnapFit/g, "Snap Fit"));
+    const u = new SpeechSynthesisUtterance(text.replace(/SnapTop/g, "Snap Top"));
     u.rate = 1.02;
     const voices = speechSynthesis.getVoices();
     u.voice = voices.find((v) => /Samantha|Daniel|Google UK English|Google US English/.test(v.name) && v.lang.startsWith("en"))
@@ -202,7 +202,7 @@ async function runDemo() {
   try {
     // 1. Intro
     await sleep(600);
-    await say(run, 1, "Meet SnapFit. Snap a top, and AI finds its closest twins in a catalog of 357 H&M products.", 900);
+    await say(run, 1, "Meet SnapTop. Snap a top, and AI finds its closest twins in a catalog of 357 H&M products.", 900);
 
     // 2. Choose a collection
     await scrollToEl($("capture-panel"), "start", 1000);
@@ -295,7 +295,7 @@ async function runDemo() {
     await sleep(1400);
     await scrollToEl($("grid"), "start", 1200);
     const t2 = D.sweater_female.top_types[0];
-    await say(run, 9, `${t2.type} detected, with ${Math.round(t2.confidence * 100)}% confidence, and eight similar sweaters found. That's SnapFit. Try it at top-snap.netlify.app.`, 1500);
+    await say(run, 9, `${t2.type} detected, with ${Math.round(t2.confidence * 100)}% confidence, and eight similar sweaters found. That's SnapTop. Try it at top-snap.netlify.app.`, 1500);
 
     // 8. End card
     document.body.classList.remove("playing");

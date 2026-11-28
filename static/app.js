@@ -1,5 +1,5 @@
 /* =========================================================
-   SnapFit – front end logic
+   SnapTop – front end logic
    0. Gender: male / female collection (remembered in the browser)
    1. Camera: start it, show a live preview, crop the guide box
    2. Upload: file picker + drag-and-drop
@@ -204,7 +204,7 @@ async function search(imageBlob) {
   } catch (err) {
     // fetch() itself fails with a TypeError when the server can't be reached
     const message = err instanceof TypeError
-      ? "Can't reach the SnapFit server. Is it still running?"
+      ? "Can't reach the SnapTop server. Is it still running?"
       : err.message;
     showError(message);
   } finally {

@@ -1,6 +1,6 @@
-# SnapFit – web app & API
+# SnapTop – web app & API
 
-SnapFit is a Flask web app built on the trained model in `snapfit_model.joblib`.
+SnapTop is a Flask web app built on the trained model in `snapfit_model.joblib`.
 You pick a collection (**Female** or **Male**), then take a photo of a garment
 (or upload one). The app predicts its product type and shows up to 8 of the most
 similar items from that collection. Only items that are more than a 60% match are shown.

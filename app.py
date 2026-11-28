@@ -1,5 +1,5 @@
 """
-app.py  –  SnapFit web app + API (Flask)
+app.py  –  SnapTop web app + API (Flask)
 
 Run with:
     flask --app app run --debug --port 5001

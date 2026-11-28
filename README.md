@@ -1,9 +1,9 @@
-# SnapFit
+# SnapTop
 
 **Author: Joshua Vanbawihumhim**
 
-SnapFit finds clothes that look like yours. You take a photo of a top (or upload one),
-pick a collection (**Female** or **Male**), and SnapFit:
+SnapTop finds clothes that look like yours. You take a photo of a top (or upload one),
+pick a collection (**Female** or **Male**), and SnapTop:
 
 1. predicts what type of garment it is (Blouse, Shirt, Sweater, T-shirt or Top), and
 2. shows up to 8 of the most similar items from an H&M catalog of 357 products.
@@ -28,7 +28,7 @@ features, a Random Forest classifier, and cosine similarity to rank the matches.
 ## AI demo
 
 [`public/demo/`](public/demo/) is an animated, self-playing tour of the app. It uses the
-real interface and styles. A "SnapFit AI" cursor clicks through it while captions type
+real interface and styles. A "SnapTop AI" cursor clicks through it while captions type
 out what is happening, with an optional spoken voiceover:
 
 1. Pick the **Male** collection
@@ -67,6 +67,7 @@ Then open **http://127.0.0.1:5001** in your browser.
 
 The trained model (`snapfit_model.joblib`) and the catalog images (`images/`) are already
 in the project, so you don't need to retrain anything to run the app.
+(The model file keeps the project's earlier name, SnapFit.)
 `articles.csv` (the raw Kaggle data) is not in the repo. It's only needed to rerun
 step 1 of the pipeline below.
 
@@ -111,7 +112,7 @@ accept the rules of the *H&M Personalized Fashion Recommendations* competition.
 
 ## Deployment
 
-SnapFit is live in two parts, because Netlify can't run Python:
+SnapTop is live in two parts, because Netlify can't run Python:
 
 ```
 Browser ──► Netlify  top-snap.netlify.app      (public/: index.html, style.css, app.js, demo/)
