@@ -1,0 +1,273 @@
+/* =========================================================
+   Demo layer on top of the real SnapFit styles:
+   fake camera feed, AI cursor, captions, modal, start/end screens
+   ========================================================= */
+
+[hidden] { display: none !important; }
+
+body.playing { cursor: none; }
+body.playing * { pointer-events: none; }
+body.playing .caption,
+body.playing .overlay * { pointer-events: auto; }
+
+/* Room for the caption bar at the bottom */
+.footer { padding-bottom: 150px; }
+
+/* ---------- Pretend camera feed ---------- */
+.fake-feed {
+  position: absolute;
+  inset: 0;
+  display: none;
+  background:
+    radial-gradient(ellipse at 30% 20%, #f4efe6 0%, transparent 60%),
+    linear-gradient(160deg, #d9d2c5 0%, #b9b0a1 55%, #8f877a 100%);
+  overflow: hidden;
+}
+
+.fake-feed img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: 80%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  transform: translate(-50%, -50%) rotate(-2deg);
+  mix-blend-mode: multiply;
+  animation: handheld 3.2s ease-in-out infinite;
+}
+
+.stage.live .fake-feed { display: block; }
+
+@keyframes handheld {
+  0%, 100% { transform: translate(-50%, -50%) rotate(-2deg); }
+  33%      { transform: translate(-49%, -51%) rotate(-1deg); }
+  66%      { transform: translate(-51%, -49.5%) rotate(-2.6deg); }
+}
+
+/* ---------- Pressed / hovered states the cursor triggers ---------- */
+.btn.is-hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--border); }
+.btn.is-press { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--border); }
+.gender label.is-hover { color: var(--text); }
+.card.is-hover { transform: translate(-3px, -3px); box-shadow: 7px 7px 0 var(--accent); }
+.card.is-hover .card-img img { transform: scale(1.05); }
+.modal-close.is-hover { background: var(--accent); color: #141414; }
+
+/* ---------- The photo being dragged in ---------- */
+.drag-photo {
+  position: fixed;
+  z-index: 60;
+  width: 120px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  background: #fff;
+  border: 1.5px solid #141414;
+  border-radius: 4px;
+  box-shadow: 6px 6px 0 rgba(20, 20, 20, .85);
+  transform: rotate(-6deg);
+  transition: left 1.3s var(--ease), top 1.3s var(--ease), opacity .3s, transform .4s var(--ease);
+  pointer-events: none;
+}
+
+/* ---------- AI cursor ---------- */
+.cursor {
+  position: fixed;
+  z-index: 80;
+  left: 50%;
+  top: 50%;
+  opacity: 0;
+  transition: left .9s var(--ease), top .9s var(--ease), opacity .4s;
+  pointer-events: none;
+}
+
+.cursor svg { display: block; filter: drop-shadow(2px 3px 0 rgba(0, 0, 0, .25)); transition: transform .12s; }
+.cursor.down svg { transform: scale(.82); }
+
+.cursor-tag {
+  position: absolute;
+  left: 24px;
+  top: 26px;
+  white-space: nowrap;
+  padding: 2px 8px;
+  background: #ff5a1f;
+  color: #141414;
+  border: 1.5px solid #141414;
+  border-radius: 2px;
+  font-family: var(--mono);
+  font-size: .66rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+/* Click ripple */
+.ripple {
+  position: fixed;
+  z-index: 79;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border: 3px solid #ff5a1f;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: ripple .6s ease-out forwards;
+}
+
+@keyframes ripple {
+  from { transform: scale(.4); opacity: 1; }
+  to   { transform: scale(3.2); opacity: 0; }
+}
+
+/* ---------- Caption bar ---------- */
+.caption {
+  position: fixed;
+  z-index: 70;
+  left: 50%;
+  bottom: 22px;
+  width: min(820px, calc(100% - 32px));
+  transform: translateX(-50%);
+  padding: 14px 20px 16px;
+  background: #141414;
+  color: #f7f7f4;
+  border: 1.5px solid #141414;
+  border-radius: 6px;
+  box-shadow: 6px 6px 0 #ff5a1f;
+  opacity: 0;
+  transition: opacity .4s;
+}
+
+body.playing .caption { opacity: 1; }
+
+.caption-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #ff7a47;
+}
+
+.caption-tag b { color: #9c9c97; font-weight: 500; margin-left: 6px; }
+
+.spark { display: inline-block; animation: spin 3s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.caption p {
+  margin: 6px 0 10px;
+  min-height: 1.5em;
+  font-size: 1.12rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* Blinking type cursor after the caption text */
+.caption p.typing::after {
+  content: "▍";
+  margin-left: 2px;
+  color: #ff5a1f;
+  animation: blink .8s steps(1) infinite;
+}
+
+@keyframes blink { 50% { opacity: 0; } }
+
+.caption-progress { height: 3px; background: rgba(255, 255, 255, .12); }
+.caption-progress i { display: block; height: 100%; width: 0; background: #ff5a1f; transition: width .6s var(--ease); }
+
+/* ---------- Modal (div version of the real <dialog>) ---------- */
+.demo-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(10, 10, 10, .65);
+  animation: fade .25s both;
+}
+
+.demo-modal .modal { position: relative; display: block; animation: pop .3s var(--ease); }
+
+/* ---------- Start / end screens ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(10, 10, 10, .55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: fade .4s both;
+}
+
+.overlay-card {
+  width: min(480px, 100%);
+  padding: 36px 32px;
+  text-align: center;
+  background: var(--surface);
+  color: var(--text);
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 7px 7px 0 #ff5a1f;
+  animation: pop .4s var(--ease) both;
+}
+
+.overlay-card h2 {
+  margin: 14px 0 12px;
+  font-size: 3rem;
+  text-transform: uppercase;
+  letter-spacing: -.04em;
+}
+
+.overlay-card h2 em {
+  font-style: normal;
+  margin-left: 2px;
+  padding: 0 8px;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: 4px;
+}
+
+.overlay-card p { color: var(--muted); margin: 0 0 20px; }
+
+.end-url {
+  font-family: var(--mono);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--accent-text) !important;
+}
+
+.voice-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  font-family: var(--mono);
+  font-size: .8rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  cursor: pointer;
+}
+
+.voice-toggle input { accent-color: #ff5a1f; width: 16px; height: 16px; }
+
+.hint { margin: 22px 0 0 !important; font-size: .8rem; }
+
+kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--hairline);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  font-family: var(--mono);
+  font-size: .75rem;
+}
+
+@media (max-width: 640px) {
+  .caption p { font-size: .95rem; }
+  .overlay-card h2 { font-size: 2.3rem; }
+  .drag-photo { width: 80px; }
+}
