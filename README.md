@@ -110,6 +110,18 @@ To retrain:
 Step 2 needs a Kaggle account and an API token in `~/.kaggle/kaggle.json`, and you must
 accept the rules of the *H&M Personalized Fashion Recommendations* competition.
 
+## Result
+| Model | Accuracy | Macro-F1 |
+|-------|----------|----------|
+| Random Forest (selected) | 0.694 | 0.680 |
+
+Tested on a held-out 20% test set.To reproduce, run this from the project folder (after the setup in "Run it locally"):
+
+```bash
+.venv/bin/python evaluate.py
+```
+
+
 ## Deployment
 
 SnapTop is live in two parts, because Netlify can't run Python:
@@ -206,13 +218,6 @@ Top_Snap/
 │   └── demo/               The animated AI demo
 └── netlify.toml            Netlify settings and the /api proxy to Render
 ```
-
-## Result
-| Model | Accuracy | Macro-F1 |
-|-------|----------|----------|
-| Random Forest (selected) | 0.694 | 0.680 |
-
-Tested on a held-out 20% test set. Run `python evaluate.py` to reproduce.
 
 ## More detail
 
