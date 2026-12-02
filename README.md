@@ -207,6 +207,13 @@ Top_Snap/
 └── netlify.toml            Netlify settings and the /api proxy to Render
 ```
 
+## Result
+| Model | Accuracy | Macro-F1 |
+|-------|----------|----------|
+| Random Forest (selected) | 0.694 | 0.680 |
+
+Tested on a held-out 20% test set. Run `python evaluate.py` to reproduce.
+
 ## More detail
 
 See [README_APP.md](README_APP.md) for the web app in depth: settings, how a search works
